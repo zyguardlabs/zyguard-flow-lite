@@ -16,8 +16,8 @@ function Resolve-ToolPath {
 $adbPath    = Resolve-ToolPath "adb.exe"
 $scrcpyPath = Resolve-ToolPath "scrcpy.exe"
 $backupRoot = Join-Path $PSScriptRoot "Backup"
-$ssRoot     = Join-Path $PSScriptRoot "Screenshot"
-$recRoot    = Join-Path $PSScriptRoot "Rekaman"
+$ssRoot     = Join-Path $PSScriptRoot "Screenshots"
+$recRoot    = Join-Path $PSScriptRoot "Recordings"
 
 function Get-DeviceLabel {
     param([string]$Serial)
@@ -53,7 +53,7 @@ function Get-ActiveAdbTarget {
 function Invoke-Adb {
     param([string]$Arguments)
     if (-not (Test-Path $adbPath)) {
-        [System.Windows.Forms.MessageBox]::Show("adb.exe tidak ditemukan di:`n$adbPath", "Error")
+        [System.Windows.Forms.MessageBox]::Show("adb.exe not found at:`n$adbPath", "Error")
         return
     }
     $target = Get-ActiveAdbTarget
@@ -119,7 +119,7 @@ public class ResizableForm : Form {
 function Get-ScrcpyHwnd {
     $p = Get-Process scrcpy -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
     if ($p) { return $p.MainWindowHandle }
-    return [WinApi]::FindWindow($null, "Layar Android (Umum)")
+    return [WinApi]::FindWindow($null, "Android Screen")
 }
 
 function Send-ScrcpyKey {
@@ -131,11 +131,11 @@ function Send-ScrcpyKey {
         [System.Windows.Forms.SendKeys]::SendWait($Keys)
         return $true
     }
-    [System.Windows.Forms.MessageBox]::Show("Jendela layar mirroring (scrcpy) belum terbuka.", "Info")
+    [System.Windows.Forms.MessageBox]::Show("Screen mirroring window (scrcpy) is not open yet.", "Info")
     return $false
 }
 
-# --- PALET WARNA DARK FLUENT ---
+# --- DARK FLUENT COLOR PALETTE ---
 $cBg        = [System.Drawing.Color]::FromArgb(24, 24, 27)
 $cBar       = [System.Drawing.Color]::FromArgb(18, 18, 21)
 $cTabBg     = [System.Drawing.Color]::FromArgb(30, 30, 35)
@@ -156,9 +156,9 @@ $fontTitle = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.Fon
 $fontBar   = New-Object System.Drawing.Font("Segoe MDL2 Assets", 10)
 $fontTab   = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 
-# --- FORM UTAMA (KOMPAK & RESPONSIF) ---
+# --- MAIN FORM (COMPACT & RESPONSIVE) ---
 $form = New-Object ResizableForm
-$form.Text = "Panel Kontrol Android (Umum)"
+$form.Text = "Android Control Panel"
 $form.Size = New-Object System.Drawing.Size(370, 505)
 $form.MinimumSize = New-Object System.Drawing.Size(320, 440)
 $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
@@ -176,7 +176,7 @@ $titleBar.Height = 34
 $titleBar.BackColor = $cBar
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "   Panel Kontrol Android (Umum)"
+$lblTitle.Text = "   Android Control Panel"
 $lblTitle.UseMnemonic = $false
 $lblTitle.Dock = [System.Windows.Forms.DockStyle]::Fill
 $lblTitle.Font = $fontTitle
@@ -249,10 +249,10 @@ $btnPin.ForeColor = [System.Drawing.Color]::FromArgb(96, 165, 250)
 $btnPin.BackColor = $cPinActive
 
 $tt = New-Object System.Windows.Forms.ToolTip
-$tt.SetToolTip($btnPin, "Selalu di Atas (Pin / Unpin)")
+$tt.SetToolTip($btnPin, "Always on Top (Pin / Unpin)")
 $tt.SetToolTip($btnMin, "Minimize")
 $tt.SetToolTip($btnMax, "Maximize / Restore")
-$tt.SetToolTip($btnClose, "Tutup")
+$tt.SetToolTip($btnClose, "Close")
 
 $titleBar.Controls.Add($lblTitle)
 $titleBar.Controls.Add($btnPin)
@@ -260,7 +260,7 @@ $titleBar.Controls.Add($btnMin)
 $titleBar.Controls.Add($btnMax)
 $titleBar.Controls.Add($btnClose)
 
-# --- HELPERS UI ---
+# --- UI HELPERS ---
 function New-Btn {
     param([string]$Text, [System.Drawing.Color]$BgColor, [scriptblock]$OnClick)
     $btn = New-Object System.Windows.Forms.Button
@@ -331,7 +331,7 @@ function Add-TabRow {
     $Grid.Controls.Add($Ctrl)
 }
 
-# --- HELPER BACKUP MODERN ---
+# --- MODERN BACKUP PROGRESS DIALOG ---
 function Start-ModernBackup {
     param([string]$Title, [string]$Target, [string[]]$RemotePaths, [string[]]$LocalPaths)
     $progForm = New-Object System.Windows.Forms.Form
@@ -345,13 +345,13 @@ function Start-ModernBackup {
     $progForm.Padding = New-Object System.Windows.Forms.Padding(12)
 
     $lblStatus = New-Object System.Windows.Forms.Label
-    $lblStatus.Text = "Memindai daftar file di HP..."
+    $lblStatus.Text = "Scanning files on phone..."
     $lblStatus.Dock = [System.Windows.Forms.DockStyle]::Top
     $lblStatus.Height = 26
     $lblStatus.Font = $fontTitle
 
     $lblDetail = New-Object System.Windows.Forms.Label
-    $lblDetail.Text = "Mohon tunggu..."
+    $lblDetail.Text = "Please wait..."
     $lblDetail.Dock = [System.Windows.Forms.DockStyle]::Top
     $lblDetail.Height = 22
     $lblDetail.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
@@ -382,11 +382,11 @@ function Start-ModernBackup {
     $btnPanel.Height = 40
     $btnPanel.Padding = New-Object System.Windows.Forms.Padding(0, 6, 0, 0)
 
-    $btnCancel = New-Btn "Batal" $cCloseRed {}
+    $btnCancel = New-Btn "Cancel" $cCloseRed {}
     $btnCancel.Dock = [System.Windows.Forms.DockStyle]::Right
     $btnCancel.Width = 110
 
-    $btnOpenDest = New-Btn "Buka Folder" $cAccent {}
+    $btnOpenDest = New-Btn "Open Folder" $cAccent {}
     $btnOpenDest.Dock = [System.Windows.Forms.DockStyle]::Left
     $btnOpenDest.Width = 130
     $btnOpenDest.Visible = $false
@@ -416,11 +416,11 @@ function Start-ModernBackup {
             $pBar.Style = [System.Windows.Forms.ProgressBarStyle]::Blocks
             $pBar.Value = 100
             $elapsed = [int]((Get-Date) - $script:bkStart).TotalSeconds
-            $lblStatus.Text = "Selesai! ($($script:bkQueue.Count) file tersalin)"
+            $lblStatus.Text = "Finished! ($($script:bkQueue.Count) file(s) copied)"
             $lblStatus.ForeColor = [System.Drawing.Color]::FromArgb(134, 239, 172)
-            $lblDetail.Text = "Total waktu: $elapsed detik"
-            $txtLog.AppendText("`r`n=== SELESAI ($($script:bkQueue.Count) file, $elapsed detik) ===`r`n")
-            $btnCancel.Text = "Tutup"
+            $lblDetail.Text = "Total time: $elapsed sec"
+            $txtLog.AppendText("`r`n=== DONE ($($script:bkQueue.Count) file(s), $elapsed sec) ===`r`n")
+            $btnCancel.Text = "Close"
             $btnCancel.BackColor = $cGreen
             $btnOpenDest.Visible = $true
             return
@@ -428,7 +428,7 @@ function Start-ModernBackup {
         $item = $script:bkQueue[$script:bkIdx]
         $pct = [int](($script:bkIdx * 100) / [Math]::Max(1, $script:bkQueue.Count))
         $pBar.Value = [Math]::Min(100, $pct)
-        $lblStatus.Text = "Menyalin $($script:bkIdx + 1) / $($script:bkQueue.Count) file ($pct%)"
+        $lblStatus.Text = "Copying $($script:bkIdx + 1) / $($script:bkQueue.Count) file(s) ($pct%)"
         $lblDetail.Text = "File: $($item.Remote)"
         $txtLog.AppendText("[$($script:bkIdx + 1)/$($script:bkQueue.Count)] $($item.Remote)`r`n")
 
@@ -466,7 +466,7 @@ function Start-ModernBackup {
         for ($i = 0; $i -lt $RemotePaths.Count; $i++) {
             $rRoot = $RemotePaths[$i].TrimEnd('/')
             $lRoot = $LocalPaths[$i]
-            $lblDetail.Text = "Memindai $rRoot ..."
+            $lblDetail.Text = "Scanning $rRoot ..."
             $progForm.Refresh()
             $found = & $adbPath -s $Target shell "find `"$rRoot`" -type f 2>/dev/null" 2>$null
             foreach ($f in $found) {
@@ -479,9 +479,9 @@ function Start-ModernBackup {
         if ($script:bkQueue.Count -eq 0) {
             $pBar.Style = [System.Windows.Forms.ProgressBarStyle]::Blocks
             $pBar.Value = 100
-            $lblStatus.Text = "Tidak ada file ditemukan."
-            $lblDetail.Text = "Folder di HP kosong atau tidak ditemukan."
-            $btnCancel.Text = "Tutup"
+            $lblStatus.Text = "No files found."
+            $lblDetail.Text = "Phone folder is empty or not found."
+            $btnCancel.Text = "Close"
             return
         }
         $pBar.Style = [System.Windows.Forms.ProgressBarStyle]::Blocks
@@ -499,27 +499,27 @@ function Start-ModernBackup {
     [void]$progForm.ShowDialog($form)
 }
 
-# --- HELPER MINI FILE EXPLORER + PREVIEW ---
+# --- MINI PHONE FILE EXPLORER + PREVIEW ---
 function Show-PhoneExplorer {
     param([ValidateSet("Pull","Push")][string]$Mode)
     $target = Get-ActiveAdbTarget
     if (-not $target) {
-        [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info")
+        [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info")
         return
     }
 
     $roots = New-Object System.Collections.Generic.List[object]
-    $roots.Add([PSCustomObject]@{ Name = "Penyimpanan Internal (/sdcard)"; Path = "/sdcard" })
+    $roots.Add([PSCustomObject]@{ Name = "Internal Storage (/sdcard)"; Path = "/sdcard" })
     $storages = & $adbPath -s $target shell "ls -1 /storage 2>/dev/null" 2>$null
     foreach ($s in $storages) {
         $sTrim = $s.Trim()
         if ($sTrim -and $sTrim -notin @("emulated", "self", "enc_emulated")) {
-            $roots.Add([PSCustomObject]@{ Name = "Kartu SD (/storage/$sTrim)"; Path = "/storage/$sTrim" })
+            $roots.Add([PSCustomObject]@{ Name = "SD Card (/storage/$sTrim)"; Path = "/storage/$sTrim" })
         }
     }
 
     $pickForm = New-Object System.Windows.Forms.Form
-    $pickForm.Text = if ($Mode -eq "Push") { "Pilih Folder Tujuan di HP (Internal & Kartu SD)" } else { "Jelajah File HP (Internal & Kartu SD)" }
+    $pickForm.Text = if ($Mode -eq "Push") { "Select Destination Folder on Phone (Internal & SD Card)" } else { "Browse Phone Files (Internal & SD Card)" }
     $pickForm.Size = New-Object System.Drawing.Size(840, 540)
     $pickForm.MinimumSize = New-Object System.Drawing.Size(640, 420)
     $pickForm.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterParent
@@ -542,7 +542,7 @@ function Show-PhoneExplorer {
     foreach ($r in $roots) { [void]$cmbRoot.Items.Add($r.Name) }
     $cmbRoot.SelectedIndex = 0
 
-    $btnUp = New-Btn "Naik Folder" $cBtn {}
+    $btnUp = New-Btn "Up Folder" $cBtn {}
     $btnUp.Dock = [System.Windows.Forms.DockStyle]::Right
     $btnUp.Width = 95
 
@@ -576,7 +576,7 @@ function Show-PhoneExplorer {
     $lb.BackColor = $cTabBg
     $lb.ForeColor = [System.Drawing.Color]::White
     $lb.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
-    $colName = $lb.Columns.Add("Nama", 480)
+    $colName = $lb.Columns.Add("Name", 480)
 
     $previewPanel = New-Object System.Windows.Forms.Panel
     $previewPanel.Dock = [System.Windows.Forms.DockStyle]::Right
@@ -585,7 +585,7 @@ function Show-PhoneExplorer {
     $previewPanel.BackColor = $cBar
 
     $lblPrevTitle = New-Object System.Windows.Forms.Label
-    $lblPrevTitle.Text = "PREVIEW FILE"
+    $lblPrevTitle.Text = "FILE PREVIEW"
     $lblPrevTitle.Dock = [System.Windows.Forms.DockStyle]::Top
     $lblPrevTitle.Height = 24
     $lblPrevTitle.Font = $fontSec
@@ -598,14 +598,14 @@ function Show-PhoneExplorer {
     $picPreview.BackColor = $cBg
 
     $lblPrevInfo = New-Object System.Windows.Forms.Label
-    $lblPrevInfo.Text = "Klik file gambar/video untuk melihat preview."
+    $lblPrevInfo.Text = "Click an image or video file to preview."
     $lblPrevInfo.Dock = [System.Windows.Forms.DockStyle]::Bottom
     $lblPrevInfo.Height = 46
     $lblPrevInfo.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
     $lblPrevInfo.ForeColor = [System.Drawing.Color]::LightGray
     $lblPrevInfo.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 
-    $btnOpenFile = New-Btn "Putar / Buka di Laptop" $cAccent {}
+    $btnOpenFile = New-Btn "Play / Open on PC" $cAccent {}
     $btnOpenFile.Dock = [System.Windows.Forms.DockStyle]::Bottom
     $btnOpenFile.Height = 32
     $btnOpenFile.Enabled = $false
@@ -621,20 +621,20 @@ function Show-PhoneExplorer {
     $splitBody.Controls.Add($previewPanel)
     $pickForm.Add_Resize({ $colName.Width = [Math]::Max(180, $lb.ClientSize.Width - 22) })
 
-    $btnAction = New-Btn $(if ($Mode -eq "Push") { "Pilih File & Kirim ke Folder Ini" } else { "Salin Item Terpilih ke Laptop (Folder 'Dari HP')" }) $(if ($Mode -eq "Push") { $cTeal } else { $cGreen }) {}
+    $btnAction = New-Btn $(if ($Mode -eq "Push") { "Select Files & Send to This Folder" } else { "Copy Selected Items to PC ('From Phone' Folder)" }) $(if ($Mode -eq "Push") { $cTeal } else { $cGreen }) {}
     $btnAction.Dock = [System.Windows.Forms.DockStyle]::Bottom
     $btnAction.Height = 38
 
     $script:currentRoot = $roots[0].Path
     $script:currentDir  = $roots[0].Path
-    $script:previewCache = Join-Path $env:TEMP "NoteFE_Preview"
+    $script:previewCache = Join-Path $env:TEMP "ZyguardFlowLite_Preview"
     New-Item -ItemType Directory -Path $script:previewCache -Force | Out-Null
     $script:lastPreviewLocal = $null
 
     $loadDir = {
         param([string]$dirPath)
         $script:currentDir = $dirPath
-        $lblPath.Text = "Lokasi: $dirPath   (Klik 2x ikon folder untuk membuka)"
+        $lblPath.Text = "Location: $dirPath   (Double-click a folder icon to open)"
         $lb.BeginUpdate(); $lb.Items.Clear()
         $raw = & $adbPath -s $target shell "ls -1p `"$dirPath`" 2>/dev/null" 2>$null
         $dirs = @(); $fls = @()
@@ -676,7 +676,7 @@ function Show-PhoneExplorer {
         $ext = [System.IO.Path]::GetExtension($fileName).ToLower()
         $localTemp = Join-Path $script:previewCache $fileName
         if (@(".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp") -contains $ext) {
-            $lblPrevInfo.Text = "Memuat gambar..."; $pickForm.Refresh()
+            $lblPrevInfo.Text = "Loading image..."; $pickForm.Refresh()
             if (-not (Test-Path $localTemp)) { Start-Process -FilePath $adbPath -ArgumentList "-s $target pull `"$remote`" `"$localTemp`"" -WindowStyle Hidden -Wait }
             if (Test-Path $localTemp) {
                 if ($picPreview.Image) { $picPreview.Image.Dispose(); $picPreview.Image = $null }
@@ -685,12 +685,12 @@ function Show-PhoneExplorer {
                     $ms = New-Object System.IO.MemoryStream(,$bytes)
                     $picPreview.Image = [System.Drawing.Image]::FromStream($ms)
                     $lblPrevInfo.Text = "$fileName"
-                } catch { $lblPrevInfo.Text = "Preview tidak didukung ($ext)" }
+                } catch { $lblPrevInfo.Text = "Preview not supported ($ext)" }
                 $script:lastPreviewLocal = $localTemp; $btnOpenFile.Enabled = $true
             }
         } elseif (@(".mp4", ".mkv", ".3gp", ".mov", ".avi", ".webm") -contains $ext) {
             if ($picPreview.Image) { $picPreview.Image.Dispose(); $picPreview.Image = $null }
-            $lblPrevInfo.Text = "Video: $fileName`nKlik tombol di bawah untuk memutar."
+            $lblPrevInfo.Text = "Video: $fileName`nClick the button below to play."
             $script:lastPreviewLocal = $remote; $btnOpenFile.Enabled = $true
         } else {
             if ($picPreview.Image) { $picPreview.Image.Dispose(); $picPreview.Image = $null }
@@ -703,7 +703,7 @@ function Show-PhoneExplorer {
         if ($tf.StartsWith("/")) {
             $fnm = [System.IO.Path]::GetFileName($tf)
             $lt = Join-Path $script:previewCache $fnm
-            $lblPrevInfo.Text = "Mengunduh untuk dibuka..."; $pickForm.Refresh()
+            $lblPrevInfo.Text = "Downloading to open..."; $pickForm.Refresh()
             if (-not (Test-Path $lt)) { Start-Process -FilePath $adbPath -ArgumentList "-s $target pull `"$tf`" `"$lt`"" -WindowStyle Hidden -Wait }
             $tf = $lt; $lblPrevInfo.Text = "$fnm"
         }
@@ -712,30 +712,30 @@ function Show-PhoneExplorer {
     $btnAction.Add_Click({
         if ($Mode -eq "Push") {
             $dlg = New-Object System.Windows.Forms.OpenFileDialog
-            $dlg.Title = "Pilih file untuk dikirim ke $($script:currentDir)"
+            $dlg.Title = "Select files to send to $($script:currentDir)"
             $dlg.Multiselect = $true
             if ($dlg.ShowDialog($pickForm) -eq [System.Windows.Forms.DialogResult]::OK) {
                 $df = $script:currentDir.TrimEnd('/')
                 $tot = $dlg.FileNames.Count; $i = 0
                 foreach ($f in $dlg.FileNames) {
                     $i++; $nm = [System.IO.Path]::GetFileName($f)
-                    $lblPath.Text = "Mengirim ($i/$tot): $nm -> $df/"; $pickForm.Refresh()
+                    $lblPath.Text = "Sending ($i/$tot): $nm -> $df/"; $pickForm.Refresh()
                     Start-Process -FilePath $adbPath -ArgumentList "-s $target push `"$f`" `"$df/$nm`"" -WindowStyle Hidden -Wait
                 }
-                [System.Windows.Forms.MessageBox]::Show("$tot file berhasil dikirim ke:`n$df/", "Selesai")
+                [System.Windows.Forms.MessageBox]::Show("$tot file(s) sent successfully to:`n$df/", "Done")
                 & $loadDir $script:currentDir
             }
         } else {
-            if ($lb.SelectedItems.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show("Pilih minimal 1 file atau folder terlebih dahulu.", "Info"); return }
-            $destDir = Join-Path $PSScriptRoot "Dari HP"
+            if ($lb.SelectedItems.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show("Select at least 1 file or folder first.", "Info"); return }
+            $destDir = Join-Path $PSScriptRoot "From Phone"
             New-Item -ItemType Directory -Path $destDir -Force | Out-Null
             $tot = $lb.SelectedItems.Count; $i = 0
             foreach ($sel in $lb.SelectedItems) {
                 $i++; $nm = $sel.Text
-                $lblPath.Text = "Menyalin ($i/$tot): $nm -> Dari HP"; $pickForm.Refresh()
+                $lblPath.Text = "Copying ($i/$tot): $nm -> From Phone"; $pickForm.Refresh()
                 Start-Process -FilePath $adbPath -ArgumentList "-s $target pull `"$($script:currentDir.TrimEnd('/') + "/" + $nm)`" `"$destDir`"" -WindowStyle Hidden -Wait
             }
-            [System.Windows.Forms.MessageBox]::Show("$tot item selesai disalin ke:`n$destDir", "Selesai")
+            [System.Windows.Forms.MessageBox]::Show("$tot item(s) copied successfully to:`n$destDir", "Done")
             Start-Process explorer.exe -ArgumentList "`"$destDir`""
             & $loadDir $script:currentDir
         }
@@ -747,7 +747,7 @@ function Show-PhoneExplorer {
     [void]$pickForm.ShowDialog($form)
 }
 
-# --- BAR TAB NAVIGASI MODERN ---
+# --- MODERN TAB NAVIGATION BAR ---
 $tabBar = New-Object System.Windows.Forms.TableLayoutPanel
 $tabBar.Dock = [System.Windows.Forms.DockStyle]::Top
 $tabBar.Height = 36
@@ -763,12 +763,12 @@ for ($i = 0; $i -lt 4; $i++) {
 $tabContent = New-Object System.Windows.Forms.Panel
 $tabContent.Dock = [System.Windows.Forms.DockStyle]::Fill
 
-$pKontrol  = New-TabGrid 8
-$pFile     = New-TabGrid 7
-$pAlat     = New-TabGrid 5
-$pKoneksi  = New-TabGrid 6
+$pControl    = New-TabGrid 8
+$pFiles      = New-TabGrid 7
+$pTools      = New-TabGrid 5
+$pConnection = New-TabGrid 6
 
-$pages = @($pKontrol, $pFile, $pAlat, $pKoneksi)
+$pages = @($pControl, $pFiles, $pTools, $pConnection)
 $tabButtons = @()
 $tabIndicators = @()
 
@@ -788,7 +788,7 @@ function Select-Tab {
     }
 }
 
-$tabNames = @("Kontrol", "File & Backup", "Alat & Info", "Koneksi")
+$tabNames = @("Control", "Files & Backup", "Tools & Info", "Connection")
 for ($i = 0; $i -lt 4; $i++) {
     $idxCopy = $i
     $wrap = New-Object System.Windows.Forms.Panel
@@ -819,17 +819,17 @@ for ($i = 0; $i -lt 4; $i++) {
 }
 
 # =========================================================
-# TAB 1: KONTROL (NAVIGASI + LAYAR SCRCPY)
+# TAB 1: CONTROL (NAVIGATION + SCRCPY WINDOW)
 # =========================================================
 $script:floatNavForm = $null
 $btnFloatNav = $null
 $toggleFloatNav = {
     if ($script:floatNavForm -and -not $script:floatNavForm.IsDisposed) {
         $script:floatNavForm.Close(); $script:floatNavForm = $null
-        $btnFloatNav.Text = "Melayang: OFF"; $btnFloatNav.BackColor = $cBtn; return
+        $btnFloatNav.Text = "Floating: OFF"; $btnFloatNav.BackColor = $cBtn; return
     }
     $fn = New-Object System.Windows.Forms.Form
-    $fn.Text = "Navigasi Android"; $fn.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+    $fn.Text = "Android Navigation"; $fn.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
     $fn.Size = New-Object System.Drawing.Size(268, 42); $fn.TopMost = $true; $fn.ShowInTaskbar = $false
     $fn.BackColor = $cBar; $fn.Padding = New-Object System.Windows.Forms.Padding(4)
 
@@ -887,9 +887,9 @@ $toggleFloatNav = {
     $fn.Controls.Add($grid)
     $fn.Add_FormClosed({
         $script:floatNavForm = $null
-        if ($btnFloatNav -and -not $btnFloatNav.IsDisposed) { $btnFloatNav.Text = "Melayang: OFF"; $btnFloatNav.BackColor = $cBtn }
+        if ($btnFloatNav -and -not $btnFloatNav.IsDisposed) { $btnFloatNav.Text = "Floating: OFF"; $btnFloatNav.BackColor = $cBtn }
     })
-    $script:floatNavForm = $fn; $btnFloatNav.Text = "Melayang: ON"; $btnFloatNav.BackColor = $cTeal; $fn.Show()
+    $script:floatNavForm = $fn; $btnFloatNav.Text = "Floating: ON"; $btnFloatNav.BackColor = $cTeal; $fn.Show()
 }
 
 $fontNavMain = New-Object System.Drawing.Font("Segoe MDL2 Assets", 13)
@@ -900,30 +900,30 @@ $tt.SetToolTip($btnMainBack, "Back")
 $tt.SetToolTip($btnMainHome, "Home")
 $tt.SetToolTip($btnMainRecent, "Recent Apps")
 
-$btnFloatNav = New-Btn "Melayang: OFF" $cBtn $toggleFloatNav
-Add-TabRow $pKontrol (New-SectionLabel "NAVIGASI & TOMBOL HP") 0 22
-Add-TabRow $pKontrol (New-RowGrid @($btnMainRecent, $btnMainHome, $btnMainBack)) 18
-Add-TabRow $pKontrol (New-RowGrid @((New-Btn "Buka Notifikasi" $cBtn { Invoke-Adb "shell cmd statusbar expand-notifications" }), $btnFloatNav)) 16
-$btnPowerMenu = New-Btn "Menu Power" $cAmber { Invoke-Adb "shell input keyevent --longpress 26" }
-$tt.SetToolTip($btnPowerMenu, "Tahan tombol Power (munculkan menu Matikan / Restart / Darurat)")
-Add-TabRow $pKontrol (New-RowGrid @((New-Btn "Vol -" $cBtn { Invoke-Adb "shell input keyevent 25" }), $btnPowerMenu, (New-Btn "Vol +" $cBtn { Invoke-Adb "shell input keyevent 24" }))) 14
-Add-TabRow $pKontrol (New-RowGrid @((New-Btn "Kamera" $cBtn { Invoke-Adb "shell am start -a android.media.action.STILL_IMAGE_CAMERA" }), (New-Btn "Kunci Layar" $cBtn { Invoke-Adb "shell input keyevent 223" }))) 14
+$btnFloatNav = New-Btn "Floating: OFF" $cBtn $toggleFloatNav
+Add-TabRow $pControl (New-SectionLabel "NAVIGATION & PHONE KEYS") 0 22
+Add-TabRow $pControl (New-RowGrid @($btnMainRecent, $btnMainHome, $btnMainBack)) 18
+Add-TabRow $pControl (New-RowGrid @((New-Btn "Notifications" $cBtn { Invoke-Adb "shell cmd statusbar expand-notifications" }), $btnFloatNav)) 16
+$btnPowerMenu = New-Btn "Power Menu" $cAmber { Invoke-Adb "shell input keyevent --longpress 26" }
+$tt.SetToolTip($btnPowerMenu, "Hold Power key (open Power Off / Restart / Emergency menu)")
+Add-TabRow $pControl (New-RowGrid @((New-Btn "Vol -" $cBtn { Invoke-Adb "shell input keyevent 25" }), $btnPowerMenu, (New-Btn "Vol +" $cBtn { Invoke-Adb "shell input keyevent 24" }))) 14
+Add-TabRow $pControl (New-RowGrid @((New-Btn "Camera" $cBtn { Invoke-Adb "shell am start -a android.media.action.STILL_IMAGE_CAMERA" }), (New-Btn "Lock Screen" $cBtn { Invoke-Adb "shell input keyevent 223" }))) 14
 
-Add-TabRow $pKontrol (New-SectionLabel "KONTROL LAYAR (SCRCPY)") 0 24
+Add-TabRow $pControl (New-SectionLabel "SCREEN CONTROL (SCRCPY)") 0 24
 $btnScreenOff = $null; $btnScreenOn = $null; $btnPinScrcpy = $null; $btnFull = $null; $script:isFullscreen = $false
-$btnScreenOff = New-Btn "Layar HP Off" $cBtn { if (Send-ScrcpyKey "%o") { $btnScreenOff.BackColor = $cGreen; $btnScreenOff.Text = "Layar Off (ON)"; $btnScreenOn.BackColor = $cBtn; $btnScreenOn.Text = "Layar HP On" } }
-$btnScreenOn  = New-Btn "Layar HP On"  $cBtn { if (Send-ScrcpyKey "%+o") { $btnScreenOn.BackColor = $cAmber; $btnScreenOn.Text = "Layar On (ON)"; $btnScreenOff.BackColor = $cBtn; $btnScreenOff.Text = "Layar HP Off" } }
-$btnPinScrcpy = New-Btn "Pin Layar: OFF" $cBtn {
+$btnScreenOff = New-Btn "Screen Off" $cBtn { if (Send-ScrcpyKey "%o") { $btnScreenOff.BackColor = $cGreen; $btnScreenOff.Text = "Screen Off (ON)"; $btnScreenOn.BackColor = $cBtn; $btnScreenOn.Text = "Screen On" } }
+$btnScreenOn  = New-Btn "Screen On"  $cBtn { if (Send-ScrcpyKey "%+o") { $btnScreenOn.BackColor = $cAmber; $btnScreenOn.Text = "Screen On (ON)"; $btnScreenOff.BackColor = $cBtn; $btnScreenOff.Text = "Screen Off" } }
+$btnPinScrcpy = New-Btn "Pin Screen: OFF" $cBtn {
     $hwnd = Get-ScrcpyHwnd
-    if ($hwnd -eq [IntPtr]::Zero) { [System.Windows.Forms.MessageBox]::Show("Jendela layar mirroring (scrcpy) belum terbuka.", "Info"); return }
+    if ($hwnd -eq [IntPtr]::Zero) { [System.Windows.Forms.MessageBox]::Show("Screen mirroring window (scrcpy) is not open yet.", "Info"); return }
     $isTop = ([WinApi]::GetWindowLong($hwnd, -20) -band 0x0008) -ne 0
     $newTop = -not $isTop
     [WinApi]::SetWindowPos($hwnd, $(if ($newTop) { [IntPtr](-1) } else { [IntPtr](-2) }), 0, 0, 0, 0, 0x0003) | Out-Null
-    $btnPinScrcpy.Text = if ($newTop) { "Pin Layar: ON" } else { "Pin Layar: OFF" }
+    $btnPinScrcpy.Text = if ($newTop) { "Pin Screen: ON" } else { "Pin Screen: OFF" }
     $btnPinScrcpy.BackColor = if ($newTop) { $cAccent } else { $cBtn }
 }
 $initHwnd = Get-ScrcpyHwnd
-if ($initHwnd -ne [IntPtr]::Zero -and ([WinApi]::GetWindowLong($initHwnd, -20) -band 0x0008) -ne 0) { $btnPinScrcpy.Text = "Pin Layar: ON"; $btnPinScrcpy.BackColor = $cAccent }
+if ($initHwnd -ne [IntPtr]::Zero -and ([WinApi]::GetWindowLong($initHwnd, -20) -band 0x0008) -ne 0) { $btnPinScrcpy.Text = "Pin Screen: ON"; $btnPinScrcpy.BackColor = $cAccent }
 
 $btnFull = New-Btn "Fullscreen: OFF" $cBtn {
     if (Send-ScrcpyKey "%f") {
@@ -932,75 +932,75 @@ $btnFull = New-Btn "Fullscreen: OFF" $cBtn {
         $btnFull.BackColor = if ($script:isFullscreen) { $cTeal } else { $cBtn }
     }
 }
-Add-TabRow $pKontrol (New-RowGrid @($btnScreenOff, $btnScreenOn, $btnPinScrcpy)) 16
-Add-TabRow $pKontrol (New-RowGrid @($btnFull, (New-Btn "Putar" $cBtn { [void](Send-ScrcpyKey "%r") }), (New-Btn "Pas-kan" $cBtn { [void](Send-ScrcpyKey "%w") }))) 16
+Add-TabRow $pControl (New-RowGrid @($btnScreenOff, $btnScreenOn, $btnPinScrcpy)) 16
+Add-TabRow $pControl (New-RowGrid @($btnFull, (New-Btn "Rotate" $cBtn { [void](Send-ScrcpyKey "%r") }), (New-Btn "Fit Window" $cBtn { [void](Send-ScrcpyKey "%w") }))) 16
 
 # =========================================================
-# TAB 2: FILE & BACKUP
+# TAB 2: FILES & BACKUP
 # =========================================================
-Add-TabRow $pFile (New-SectionLabel "TRANSFER FILE & MEDIA") 0 22
-Add-TabRow $pFile (New-RowGrid @((New-Btn "Kirim ke HP" $cTeal { Show-PhoneExplorer -Mode "Push" }), (New-Btn "Ambil dari HP" $cTeal { Show-PhoneExplorer -Mode "Pull" }))) 17
-Add-TabRow $pFile (New-RowGrid @(
-    (New-Btn "Screenshot HP" $cBtn {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+Add-TabRow $pFiles (New-SectionLabel "FILE & MEDIA TRANSFER") 0 22
+Add-TabRow $pFiles (New-RowGrid @((New-Btn "Send to Phone" $cTeal { Show-PhoneExplorer -Mode "Push" }), (New-Btn "Pull from Phone" $cTeal { Show-PhoneExplorer -Mode "Pull" }))) 17
+Add-TabRow $pFiles (New-RowGrid @(
+    (New-Btn "Phone Screenshot" $cBtn {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
         New-Item -ItemType Directory -Path $ssRoot -Force | Out-Null
         $file = Join-Path $ssRoot ("Screenshot_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".png")
         cmd.exe /c "`"$adbPath`" -s $target exec-out screencap -p > `"$file`""
         if (Test-Path $file) { Start-Process explorer.exe -ArgumentList "/select,`"$file`"" }
     }),
-    (New-Btn "Rekam Layar (MP4)" $cBtn {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+    (New-Btn "Record Screen (MP4)" $cBtn {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
         New-Item -ItemType Directory -Path $recRoot -Force | Out-Null
-        $recFile = Join-Path $recRoot ("Rekam_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".mp4")
+        $recFile = Join-Path $recRoot ("Recording_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".mp4")
         $devName = Get-DeviceLabel $target
-        Start-Process -FilePath $scrcpyPath -ArgumentList "-s `"$target`" --no-audio --record=`"$recFile`" --window-title `"Rekam Layar $devName (Tutup untuk Simpan)`"" -WorkingDirectory (Split-Path $scrcpyPath)
+        Start-Process -FilePath $scrcpyPath -ArgumentList "-s `"$target`" --no-audio --record=`"$recFile`" --window-title `"Record Screen $devName (Close to Save)`"" -WorkingDirectory (Split-Path $scrcpyPath)
     })
 )) 16
 
-Add-TabRow $pFile (New-SectionLabel "BACKUP DATA KE LAPTOP") 0 24
-Add-TabRow $pFile (New-RowGrid @(
-    (New-Btn "Backup Foto & Video (DCIM)" $cAccent {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+Add-TabRow $pFiles (New-SectionLabel "BACKUP DATA TO PC") 0 24
+Add-TabRow $pFiles (New-RowGrid @(
+    (New-Btn "Backup Photos & Videos (DCIM)" $cAccent {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
         $dest = Join-Path $backupRoot "DCIM"
-        if ([System.Windows.Forms.MessageBox]::Show("Salin seluruh folder Foto & Video (/sdcard/DCIM) dari HP ke:`n$dest`n`nLanjutkan proses backup?", "Konfirmasi Backup DCIM", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question) -ne [System.Windows.Forms.DialogResult]::Yes) { return }
-        Start-ModernBackup -Title "Backup Foto & Video (DCIM)" -Target $target -RemotePaths @("/sdcard/DCIM") -LocalPaths @($dest)
+        if ([System.Windows.Forms.MessageBox]::Show("Copy the entire Photos & Videos folder (/sdcard/DCIM) from your phone to:`n$dest`n`nContinue backup?", "Confirm DCIM Backup", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question) -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+        Start-ModernBackup -Title "Backup Photos & Videos (DCIM)" -Target $target -RemotePaths @("/sdcard/DCIM") -LocalPaths @($dest)
     }),
-    (New-Btn "Backup Download & Dokumen" $cAccent {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
-        if ([System.Windows.Forms.MessageBox]::Show("Salin seluruh folder Download & Documents dari HP ke:`n$backupRoot`n`nLanjutkan proses backup?", "Konfirmasi Backup Download & Dokumen", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question) -ne [System.Windows.Forms.DialogResult]::Yes) { return }
-        Start-ModernBackup -Title "Backup Download & Dokumen" -Target $target -RemotePaths @("/sdcard/Download", "/sdcard/Documents") -LocalPaths @((Join-Path $backupRoot "Download"), (Join-Path $backupRoot "Documents"))
+    (New-Btn "Backup Downloads & Docs" $cAccent {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
+        if ([System.Windows.Forms.MessageBox]::Show("Copy Downloads & Documents folders from your phone to:`n$backupRoot`n`nContinue backup?", "Confirm Downloads & Docs Backup", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question) -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+        Start-ModernBackup -Title "Backup Downloads & Documents" -Target $target -RemotePaths @("/sdcard/Download", "/sdcard/Documents") -LocalPaths @((Join-Path $backupRoot "Download"), (Join-Path $backupRoot "Documents"))
     })
 )) 17
 
-Add-TabRow $pFile (New-Btn "Backup FULL (Internal & SD Card)" $cAmber {
-    $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+Add-TabRow $pFiles (New-Btn "Backup FULL (Internal & SD Card)" $cAmber {
+    $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
     $fullRoot = Join-Path $PSScriptRoot ("Backup_FULL_" + (Get-Date -Format "yyyyMMdd_HHmm"))
     $remotes = @("/sdcard"); $locals = @(Join-Path $fullRoot "Internal"); $sdNames = @()
     foreach ($s in (& $adbPath -s $target shell "ls -1 /storage 2>/dev/null" 2>$null)) {
         $sTrim = $s.Trim()
         if ($sTrim -and $sTrim -notin @("emulated", "self", "enc_emulated")) { $remotes += "/storage/$sTrim"; $locals += Join-Path $fullRoot ("SDCard_" + $sTrim); $sdNames += $sTrim }
     }
-    $sdInfo = if ($sdNames.Count -gt 0) { " + Kartu SD (" + ($sdNames -join ", ") + ")" } else { "" }
-    if ([System.Windows.Forms.MessageBox]::Show("Backup PENUH semua data di Penyimpanan Internal$sdInfo ke:`n$fullRoot`n`nLanjutkan Backup FULL?", "Konfirmasi Backup FULL", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning) -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+    $sdInfo = if ($sdNames.Count -gt 0) { " + SD Card (" + ($sdNames -join ", ") + ")" } else { "" }
+    if ([System.Windows.Forms.MessageBox]::Show("FULL Backup of all data on Internal Storage$sdInfo to:`n$fullRoot`n`nContinue FULL Backup?", "Confirm FULL Backup", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning) -ne [System.Windows.Forms.DialogResult]::Yes) { return }
     $devName = Get-DeviceLabel $target
     Start-ModernBackup -Title "Backup FULL ($devName)" -Target $target -RemotePaths $remotes -LocalPaths $locals
 }) 16
 
-Add-TabRow $pFile (New-Btn "Buka Folder Penyimpanan" $cBtn { Start-Process explorer.exe -ArgumentList "`"$PSScriptRoot`"" }) 14
+Add-TabRow $pFiles (New-Btn "Open Storage Folder" $cBtn { Start-Process explorer.exe -ArgumentList "`"$PSScriptRoot`"" }) 14
 
 # =========================================================
-# TAB 3: ALAT & INFO
+# TAB 3: TOOLS & INFO
 # =========================================================
-Add-TabRow $pAlat (New-SectionLabel "TEKS, LINK & APLIKASI") 0 22
-Add-TabRow $pAlat (New-RowGrid @(
-    (New-Btn "Ketik Teks ke HP" $cBtn {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
-        $inForm = New-Object System.Windows.Forms.Form; $inForm.Text = "Ketik / Tempel Teks ke HP"; $inForm.Size = New-Object System.Drawing.Size(400, 150)
+Add-TabRow $pTools (New-SectionLabel "TEXT, LINKS & APPS") 0 22
+Add-TabRow $pTools (New-RowGrid @(
+    (New-Btn "Type Text to Phone" $cBtn {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
+        $inForm = New-Object System.Windows.Forms.Form; $inForm.Text = "Type / Paste Text to Phone"; $inForm.Size = New-Object System.Drawing.Size(400, 150)
         $inForm.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog; $inForm.MaximizeBox = $false; $inForm.MinimizeBox = $false
         $inForm.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterParent; $inForm.BackColor = $cBg; $inForm.ForeColor = [System.Drawing.Color]::White
         $inForm.TopMost = $form.TopMost; $inForm.Padding = New-Object System.Windows.Forms.Padding(10)
         $txtIn = New-Object System.Windows.Forms.TextBox; $txtIn.Dock = [System.Windows.Forms.DockStyle]::Top; $txtIn.BackColor = $cBtn; $txtIn.ForeColor = [System.Drawing.Color]::White; $txtIn.Font = New-Object System.Drawing.Font("Segoe UI", 10)
-        $btnSendTxt = New-Btn "Kirim ke Kolom Ketik HP" $cGreen {
+        $btnSendTxt = New-Btn "Send to Phone Input" $cGreen {
             $raw = $txtIn.Text; if (-not $raw) { return }
             $escaped = ($raw -replace '([\\"&|<>^;()`$ ])', '\$1') -replace '\\ ', '%s'
             Start-Process -FilePath $adbPath -ArgumentList "-s $target shell input text `"$escaped`"" -WindowStyle Hidden
@@ -1009,40 +1009,40 @@ Add-TabRow $pAlat (New-RowGrid @(
         $btnSendTxt.Dock = [System.Windows.Forms.DockStyle]::Bottom; $btnSendTxt.Height = 36
         $inForm.Controls.Add($txtIn); $inForm.Controls.Add($btnSendTxt); [void]$inForm.ShowDialog($form)
     }),
-    (New-Btn "Buka Link Clipboard" $cBtn {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+    (New-Btn "Open Clipboard Link" $cBtn {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
         $clip = [System.Windows.Forms.Clipboard]::GetText().Trim()
-        if (-not $clip) { [System.Windows.Forms.MessageBox]::Show("Clipboard laptop masih kosong. Copy link dulu (Ctrl+C).", "Info"); return }
+        if (-not $clip) { [System.Windows.Forms.MessageBox]::Show("PC clipboard is empty. Copy a URL first (Ctrl+C).", "Info"); return }
         if ($clip -notmatch '^https?://') {
             if ($clip -match '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}') { $clip = "https://$clip" }
-            else { [System.Windows.Forms.MessageBox]::Show("Teks di clipboard bukan link URL yang valid:`n$clip", "Info"); return }
+            else { [System.Windows.Forms.MessageBox]::Show("Clipboard text is not a valid URL:`n$clip", "Info"); return }
         }
         Start-Process -FilePath $adbPath -ArgumentList "-s $target shell am start -a android.intent.action.VIEW -d `"$clip`"" -WindowStyle Hidden
     })
 )) 22
 
-Add-TabRow $pAlat (New-RowGrid @(
-    (New-Btn "Aplikasi HP (APK)" $cBtn {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+Add-TabRow $pTools (New-RowGrid @(
+    (New-Btn "Phone Apps (APK)" $cBtn {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
         $pkgs = @(& $adbPath -s $target shell "pm list packages -3 2>/dev/null" 2>$null | ForEach-Object { ($_ -replace '^package:', '').Trim() } | Where-Object { $_ } | Sort-Object)
-        if ($pkgs.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show("Tidak ada aplikasi pengguna ditemukan.", "Info"); return }
-        $appForm = New-Object System.Windows.Forms.Form; $appForm.Text = "Manajer Aplikasi HP ($($pkgs.Count) aplikasi)"; $appForm.Size = New-Object System.Drawing.Size(440, 480)
+        if ($pkgs.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show("No user-installed apps found.", "Info"); return }
+        $appForm = New-Object System.Windows.Forms.Form; $appForm.Text = "Phone App Manager ($($pkgs.Count) apps)"; $appForm.Size = New-Object System.Drawing.Size(440, 480)
         $appForm.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterParent; $appForm.BackColor = $cBg; $appForm.ForeColor = [System.Drawing.Color]::White
         $appForm.TopMost = $form.TopMost; $appForm.Padding = New-Object System.Windows.Forms.Padding(8)
         $txtSearch = New-Object System.Windows.Forms.TextBox; $txtSearch.Dock = [System.Windows.Forms.DockStyle]::Top; $txtSearch.BackColor = $cBtn; $txtSearch.ForeColor = [System.Drawing.Color]::White; $txtSearch.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
-        $lblHint = New-Object System.Windows.Forms.Label; $lblHint.Text = "Cari nama paket aplikasi (mis. whatsapp, dana, drive):"; $lblHint.Dock = [System.Windows.Forms.DockStyle]::Top; $lblHint.Height = 20; $lblHint.ForeColor = $cMuted; $lblHint.Font = New-Object System.Drawing.Font("Segoe UI", 8)
+        $lblHint = New-Object System.Windows.Forms.Label; $lblHint.Text = "Search package name (e.g. whatsapp, drive):"; $lblHint.Dock = [System.Windows.Forms.DockStyle]::Top; $lblHint.Height = 20; $lblHint.ForeColor = $cMuted; $lblHint.Font = New-Object System.Drawing.Font("Segoe UI", 8)
         $lbApp = New-Object System.Windows.Forms.ListBox; $lbApp.Dock = [System.Windows.Forms.DockStyle]::Fill; $lbApp.BackColor = $cTabBg; $lbApp.ForeColor = [System.Drawing.Color]::White; $lbApp.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
         foreach ($p in $pkgs) { [void]$lbApp.Items.Add($p) }
         $txtSearch.Add_TextChanged({ $q = $txtSearch.Text.Trim().ToLower(); $lbApp.BeginUpdate(); $lbApp.Items.Clear(); foreach ($p in $pkgs) { if (-not $q -or $p.ToLower().Contains($q)) { [void]$lbApp.Items.Add($p) } }; $lbApp.EndUpdate() })
         $botApp = New-Object System.Windows.Forms.TableLayoutPanel; $botApp.Dock = [System.Windows.Forms.DockStyle]::Bottom; $botApp.Height = 38; $botApp.ColumnCount = 2
         [void]$botApp.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 50)))
         [void]$botApp.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 50)))
-        $botApp.Controls.Add((New-Btn "Buka Aplikasi di HP" $cGreen { if ($lbApp.SelectedItem) { Start-Process -FilePath $adbPath -ArgumentList "-s $target shell monkey -p $($lbApp.SelectedItem.ToString()) -c android.intent.category.LAUNCHER 1" -WindowStyle Hidden } }))
-        $botApp.Controls.Add((New-Btn "Backup APK ke Laptop" $cAccent {
+        $botApp.Controls.Add((New-Btn "Open App on Phone" $cGreen { if ($lbApp.SelectedItem) { Start-Process -FilePath $adbPath -ArgumentList "-s $target shell monkey -p $($lbApp.SelectedItem.ToString()) -c android.intent.category.LAUNCHER 1" -WindowStyle Hidden } }))
+        $botApp.Controls.Add((New-Btn "Backup APK to PC" $cAccent {
             if (-not $lbApp.SelectedItem) { return }
             $pkg = $lbApp.SelectedItem.ToString()
             $apkRemote = ((& $adbPath -s $target shell "pm path $pkg 2>/dev/null" 2>$null | Select-Object -First 1) -replace '^package:', '').Trim()
-            if (-not $apkRemote) { [System.Windows.Forms.MessageBox]::Show("Path APK tidak ditemukan.", "Error"); return }
+            if (-not $apkRemote) { [System.Windows.Forms.MessageBox]::Show("APK path not found.", "Error"); return }
             $apkDir = Join-Path $PSScriptRoot "Backup_APK"; New-Item -ItemType Directory -Path $apkDir -Force | Out-Null
             $apkLocal = Join-Path $apkDir "$pkg.apk"
             Start-Process -FilePath $adbPath -ArgumentList "-s $target pull `"$apkRemote`" `"$apkLocal`"" -WindowStyle Hidden -Wait
@@ -1050,61 +1050,61 @@ Add-TabRow $pAlat (New-RowGrid @(
         }))
         $appForm.Controls.Add($lbApp); $appForm.Controls.Add($txtSearch); $appForm.Controls.Add($lblHint); $appForm.Controls.Add($botApp); [void]$appForm.ShowDialog($form)
     }),
-    (New-Btn "Instal APK ke HP" $cBtn {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
-        $dlg = New-Object System.Windows.Forms.OpenFileDialog; $dlg.Title = "Pilih file .apk untuk diinstal ke HP"; $dlg.Filter = "Android Package (*.apk)|*.apk"
+    (New-Btn "Install APK to Phone" $cBtn {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
+        $dlg = New-Object System.Windows.Forms.OpenFileDialog; $dlg.Title = "Select an .apk file to install on phone"; $dlg.Filter = "Android Package (*.apk)|*.apk"
         if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-            Start-Process powershell.exe -ArgumentList "-NoExit -Command `"Write-Host 'Menginstal APK...' -ForegroundColor Cyan; & '$adbPath' -s $target install -r '$($dlg.FileName)'; Write-Host 'Selesai!' -ForegroundColor Green`""
+            Start-Process powershell.exe -ArgumentList "-NoExit -Command `"Write-Host 'Installing APK...' -ForegroundColor Cyan; & '$adbPath' -s $target install -r '$($dlg.FileName)'; Write-Host 'Done!' -ForegroundColor Green`""
         }
     })
 )) 22
 
-Add-TabRow $pAlat (New-SectionLabel "PERANGKAT & SISTEM") 0 24
-Add-TabRow $pAlat (New-RowGrid @(
-    (New-Btn "Info HP & Storage" $cAccent {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+Add-TabRow $pTools (New-SectionLabel "DEVICE & SYSTEM") 0 24
+Add-TabRow $pTools (New-RowGrid @(
+    (New-Btn "Phone Info & Storage" $cAccent {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
         $model = (& $adbPath -s $target shell getprop ro.product.model 2>$null | Out-String).Trim()
         $android = (& $adbPath -s $target shell getprop ro.build.version.release 2>$null | Out-String).Trim()
         $dfInt = (& $adbPath -s $target shell "df -h /sdcard 2>/dev/null | tail -n 1" 2>$null | Out-String).Trim()
-        $wifiIp = if (((& $adbPath -s $target shell "ip -f inet addr show wlan0 2>/dev/null" 2>$null) -join "`n") -match 'inet\s+(\d+\.\d+\.\d+\.\d+)/') { $matches[1] } else { "Tidak terhubung" }
+        $wifiIp = if (((& $adbPath -s $target shell "ip -f inet addr show wlan0 2>/dev/null" 2>$null) -join "`n") -match 'inet\s+(\d+\.\d+\.\d+\.\d+)/') { $matches[1] } else { "Not connected" }
         $tsFound = Get-DeviceTailscaleIp $target
-        $tsIp = if ($tsFound) { $tsFound } else { "Tidak aktif" }
+        $tsIp = if ($tsFound) { $tsFound } else { "Inactive" }
         $sdLines = @()
         foreach ($s in (& $adbPath -s $target shell "ls -1 /storage 2>/dev/null" 2>$null)) {
             $sTrim = $s.Trim()
-            if ($sTrim -and $sTrim -notin @("emulated", "self", "enc_emulated")) { $sdLines += "Kartu SD ($sTrim):`n  " + ((& $adbPath -s $target shell "df -h /storage/$sTrim 2>/dev/null | tail -n 1" 2>$null | Out-String).Trim()) }
+            if ($sTrim -and $sTrim -notin @("emulated", "self", "enc_emulated")) { $sdLines += "SD Card ($sTrim):`n  " + ((& $adbPath -s $target shell "df -h /storage/$sTrim 2>/dev/null | tail -n 1" 2>$null | Out-String).Trim()) }
         }
-        $sdText = if ($sdLines.Count -gt 0) { "`n`n" + ($sdLines -join "`n") } else { "`n`nKartu SD: Tidak terpasang" }
-        [System.Windows.Forms.MessageBox]::Show("Perangkat: $model (Android $android)`nIP Wi-Fi: $wifiIp`nIP Tailscale: $tsIp`n`nPenyimpanan Internal (/sdcard):`n  $dfInt$sdText", "Info Perangkat & Penyimpanan")
+        $sdText = if ($sdLines.Count -gt 0) { "`n`n" + ($sdLines -join "`n") } else { "`n`nSD Card: Not inserted" }
+        [System.Windows.Forms.MessageBox]::Show("Device: $model (Android $android)`nWi-Fi IP: $wifiIp`nTailscale IP: $tsIp`n`nInternal Storage (/sdcard):`n  $dfInt$sdText", "Device & Storage Info")
     }),
-    (New-Btn "Restart HP" $cDanger {
-        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("HP belum terhubung di ADB.", "Info"); return }
+    (New-Btn "Restart Phone" $cDanger {
+        $target = Get-ActiveAdbTarget; if (-not $target) { [System.Windows.Forms.MessageBox]::Show("Phone is not connected to ADB.", "Info"); return }
         $devName = Get-DeviceLabel $target
-        if ([System.Windows.Forms.MessageBox]::Show("Yakin ingin me-restart $devName sekarang?`n`nCatatan: Setelah HP restart, koneksi Wi-Fi/Tailscale (port 5555) akan nonaktif sampai diaktifkan lagi 1x lewat USB.", "Konfirmasi Restart HP", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning) -eq [System.Windows.Forms.DialogResult]::Yes) {
+        if ([System.Windows.Forms.MessageBox]::Show("Are you sure you want to restart $devName now?`n`nNote: After rebooting, Wi-Fi/Tailscale ADB (port 5555) turns off until re-enabled once via USB.", "Confirm Phone Restart", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning) -eq [System.Windows.Forms.DialogResult]::Yes) {
             Start-Process -FilePath $adbPath -ArgumentList "-s $target reboot" -WindowStyle Hidden
         }
     })
 )) 22
 
-# TAB 4: KONEKSI (SEMUA HP ANDROID)
+# TAB 4: CONNECTION (ALL ANDROID PHONES)
 # =========================================================
-Add-TabRow $pKoneksi (New-SectionLabel "PILIH MODE TAMPILAN LAYAR HP (UMUM)") 0 22
-Add-TabRow $pKoneksi (New-Btn "1. Normal (USB - Layar HP Tetap Nyala)" $cBtn {
-    Start-Process -FilePath (Join-Path $PSScriptRoot "Buka Layar Android.bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
+Add-TabRow $pConnection (New-SectionLabel "SELECT SCREEN MIRRORING MODE (UNIVERSAL)") 0 22
+Add-TabRow $pConnection (New-Btn "1. Normal (USB - Keep Screen On)" $cBtn {
+    Start-Process -FilePath (Join-Path $PSScriptRoot "Open Android Screen.bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
 }) 20
-Add-TabRow $pKoneksi (New-Btn "2. Layar HP Mati (USB - Paling Responsif)" $cGreen {
-    Start-Process -FilePath (Join-Path $PSScriptRoot "Buka Layar Android (Layar HP Mati).bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
+Add-TabRow $pConnection (New-Btn "2. Screen Off (USB - Most Responsive)" $cGreen {
+    Start-Process -FilePath (Join-Path $PSScriptRoot "Open Android Screen (Screen Off).bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
 }) 20
-Add-TabRow $pKoneksi (New-Btn "4. WiFi + USB (Bebas Kabel 1 Jaringan)" $cAccent {
-    Start-Process -FilePath (Join-Path $PSScriptRoot "Buka Layar Android (WiFi + USB).bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
+Add-TabRow $pConnection (New-Btn "4. WiFi + USB (Wireless on Same Network)" $cAccent {
+    Start-Process -FilePath (Join-Path $PSScriptRoot "Open Android Screen (WiFi + USB).bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
 }) 20
-Add-TabRow $pKoneksi (New-Btn "5. Tailscale (Jarak Jauh Beda Jaringan)" $cBtn {
-    Start-Process -FilePath (Join-Path $PSScriptRoot "Buka Layar Android (Tailscale).bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
+Add-TabRow $pConnection (New-Btn "5. Tailscale (Remote Across Networks)" $cBtn {
+    Start-Process -FilePath (Join-Path $PSScriptRoot "Open Android Screen (Tailscale).bat") -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
 }) 20
 
-# --- BAR STATUS BATERAI & SUHU PERSISTEN ---
+# --- PERSISTENT BATTERY & TEMPERATURE STATUS BAR ---
 $lblBattery = New-Object System.Windows.Forms.Label
-$lblBattery.Text = "Baterai: memeriksa koneksi..."
+$lblBattery.Text = "Battery: checking connection..."
 $lblBattery.UseMnemonic = $false
 $lblBattery.Dock = [System.Windows.Forms.DockStyle]::Bottom
 $lblBattery.Height = 28
@@ -1116,19 +1116,19 @@ $lblBattery.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $updateBattery = {
     $target = Get-ActiveAdbTarget
     if (-not $target) {
-        $lblBattery.Text = "HP belum terhubung di ADB"
+        $lblBattery.Text = "Phone not connected to ADB"
         $lblBattery.ForeColor = [System.Drawing.Color]::FromArgb(252, 165, 165)
         return
     }
     $batOut = (& $adbPath -s $target shell dumpsys battery 2>$null) -join "`n"
     if ($batOut -match 'level:\s*(\d+)') {
         $lvl = $matches[1]
-        $tempStr = if ($batOut -match 'temperature:\s*(\d+)') { " | Suhu: $([math]::Round([int]$matches[1] / 10.0, 1))C" } else { "" }
+        $tempStr = if ($batOut -match 'temperature:\s*(\d+)') { " | Temp: $([math]::Round([int]$matches[1] / 10.0, 1))C" } else { "" }
         $chg = ""
-        if ($batOut -match 'USB powered:\s*true') { $chg = " (Cas USB)" }
-        elseif ($batOut -match 'AC powered:\s*true') { $chg = " (Cas AC)" }
+        if ($batOut -match 'USB powered:\s*true') { $chg = " (USB Charging)" }
+        elseif ($batOut -match 'AC powered:\s*true') { $chg = " (AC Charging)" }
         elseif ($batOut -match 'Wireless powered:\s*true') { $chg = " (Wireless)" }
-        $lblBattery.Text = "Baterai: $lvl%$chg$tempStr"
+        $lblBattery.Text = "Battery: $lvl%$chg$tempStr"
         $lblBattery.ForeColor = if ([int]$lvl -le 20) { [System.Drawing.Color]::FromArgb(252, 165, 165) } else { [System.Drawing.Color]::FromArgb(134, 239, 172) }
     }
 }
@@ -1137,7 +1137,7 @@ $batTimer = New-Object System.Windows.Forms.Timer
 $batTimer.Interval = 15000
 $batTimer.Add_Tick($updateBattery)
 
-# Susun dock berurutan (Fill dulu, lalu Bottom, lalu Top dari bawah ke atas)
+# Stack controls in docking order (Fill first, then Bottom, then Top from bottom up)
 $form.Controls.Add($tabContent)
 $form.Controls.Add($lblBattery)
 $form.Controls.Add($tabBar)

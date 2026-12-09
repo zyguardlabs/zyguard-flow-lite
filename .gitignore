@@ -7,12 +7,18 @@ desktop.ini
 last_ip.txt
 last_tailscale_ip.txt
 
-# Ignore personal backups, screenshots, and screen recordings
+# Ignore personal backups, transferred folders, screenshots, and screen recordings (ID & EN)
 Backup/
 Backup_*/
+Backup_APK/
 Screenshot/
+Screenshots/
 Rekaman/
+Recordings/
+Dari HP/
+From Phone/
 
 # Do not commit downloaded third-party scrcpy/adb binaries
 scrcpy/
+_scrcpy_tmp/
 *.zip
