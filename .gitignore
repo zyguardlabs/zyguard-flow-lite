@@ -1,0 +1,18 @@
+# Ignore OS & editor junk
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Ignore personal IP & Tailscale device caches
+last_ip.txt
+last_tailscale_ip.txt
+
+# Ignore personal backups, screenshots, and screen recordings
+Backup/
+Backup_*/
+Screenshot/
+Rekaman/
+
+# Do not commit downloaded third-party scrcpy/adb binaries
+scrcpy/
+*.zip
